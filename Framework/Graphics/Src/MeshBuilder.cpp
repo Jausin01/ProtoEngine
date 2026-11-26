@@ -68,7 +68,29 @@ namespace
 		}
 	}
 
+	void AddFacePX(MeshPX& mesh,
+		const Math::Vector3& bl, const Math::Vector3& tl,
+		const Math::Vector3& tr, const Math::Vector3& br)
+	{
+		const uint32_t start = (uint32_t)mesh.vertices.size();
+
+		mesh.vertices.push_back({ bl, { 0.0f, 1.0f } });
+		mesh.vertices.push_back({ tl, { 0.0f, 0.0f } });
+		mesh.vertices.push_back({ tr, { 1.0f, 0.0f } });
+		mesh.vertices.push_back({ br, { 1.0f, 1.0f } });
+
+		mesh.indices.push_back(start + 0);
+		mesh.indices.push_back(start + 1);
+		mesh.indices.push_back(start + 2);
+
+		mesh.indices.push_back(start + 0);
+		mesh.indices.push_back(start + 2);
+		mesh.indices.push_back(start + 3);
+	}
+
 }
+
+
 
 MeshPC MeshBuilder::CreateCubePC(float size, const Color& color)
 {
@@ -119,6 +141,28 @@ MeshPC MeshBuilder::CreateCubePC(float size)
 
 	return mesh;
 }
+
+MeshPX MeshBuilder::CreateCubePX(float size)
+{
+	MeshPX mesh;
+	const float hs = size * 0.5f;
+
+	// front  (z = -hs)
+	AddFacePX(mesh, { -hs,-hs,-hs }, { -hs, hs,-hs }, { hs, hs,-hs }, { hs,-hs,-hs });
+	// back   (z = +hs)
+	AddFacePX(mesh, { hs,-hs, hs }, { hs, hs, hs }, { -hs, hs, hs }, { -hs,-hs, hs });
+	// right  (x = +hs)
+	AddFacePX(mesh, { hs,-hs,-hs }, { hs, hs,-hs }, { hs, hs, hs }, { hs,-hs, hs });
+	// left   (x = -hs)
+	AddFacePX(mesh, { -hs,-hs, hs }, { -hs, hs, hs }, { -hs, hs,-hs }, { -hs,-hs,-hs });
+	// top    (y = +hs)
+	AddFacePX(mesh, { -hs, hs,-hs }, { -hs, hs, hs }, { hs, hs, hs }, { hs, hs,-hs });
+	// bottom (y = -hs)
+	AddFacePX(mesh, { -hs,-hs, hs }, { -hs,-hs,-hs }, { hs,-hs,-hs }, { hs,-hs, hs });
+
+	return mesh;
+}
+
 
 MeshPC MeshBuilder::CreateRectanglePC(float width, float height, float depth)
 {
@@ -350,7 +394,7 @@ MeshPX MeshBuilder::CreateSkySpherePX(int slices, int rings, float radius)
 
 }
 
-MeshPC ProtoEngine::Graphics::MeshBuilder::CreatePyramidPC(int sides, float radius, float height)
+MeshPC MeshBuilder::CreatePyramidPC(int sides, float radius, float height)
 {
 	MeshPC mesh;
 	int index = rand() % 42;

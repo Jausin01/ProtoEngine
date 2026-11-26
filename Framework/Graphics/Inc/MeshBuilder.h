@@ -9,7 +9,7 @@ namespace ProtoEngine::Graphics
 		//cube
 		static MeshPC CreateCubePC(float size, const Color& color);
 		static MeshPC CreateCubePC(float size);
-		//static MeshPC CreateCubePX(float size);
+		static MeshPX CreateCubePX(float size);
 
 		static MeshPC CreateRectanglePC(float width, float height, float depth);
 

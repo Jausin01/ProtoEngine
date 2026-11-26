@@ -13,7 +13,10 @@ void DoColor::Initialize()
 
 	//MeshPX mesh = MeshBuilder::CreatePlanePX(10, 10, 1.0f, false);
 	//MeshPX mesh = MeshBuilder::CreateSpherePX(30, 30, 1.0f);
-	MeshPX mesh = MeshBuilder::CreateSkySpherePX(300, 300, 1.0f);
+	// MeshPX mesh = MeshBuilder::CreateSkySpherePX(300, 300, 1.0f);
+	MeshPX mesh = MeshBuilder::CreateCubePX(5);
+	
+	
 	mMeshBuffer.Initialize(mesh);
 	std::filesystem::path shaderPath = L"../../Assets/Shaders/DoTexture.fx";
 	mVertexShader.Initialize<VertexPX>(shaderPath);
