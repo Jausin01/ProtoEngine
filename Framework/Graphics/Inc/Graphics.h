@@ -15,3 +15,5 @@
 #include "TextureManager.h"
 #include "Sampler.h"
 #include "RenderTarget.h"
+#include "DebugUI.h"
+#include "SimpleDraw.h"

@@ -29,6 +29,17 @@ void MeshBuffer::SetTopology(Topology topology)
 	}
 }
 
+void MeshBuffer::Update(const void* vertices, uint32_t vertexCount)
+{
+	mVertexCount = vertexCount;
+	auto context = GraphicsSystem::Get()->GetContext();
+
+	D3D11_MAPPED_SUBRESOURCE resource;
+	context->Map(mVertexBuffer, 0, D3D11_MAP_WRITE_DISCARD, 0, &resource);
+	memcpy(resource.pData, vertices, (vertexCount * mVertexSize));
+	context->Unmap(mVertexBuffer, 0);
+}
+
 void MeshBuffer::Terminate()
 {
 	SafeRelease(mVertexBuffer);
@@ -56,25 +67,26 @@ void MeshBuffer::Render() const
 
 void MeshBuffer::CreateVertexBuffer(const void* vertices, uint32_t vertexSize, uint32_t vertexCount)
 {
-	// start creating the components that communicate with GPU
 	mVertexSize = vertexSize;
 	mVertexCount = vertexCount;
+
 	auto device = GraphicsSystem::Get()->GetDevice();
 
-	// build the vertex buffer, which stores the vertices to the GPU
-	D3D11_BUFFER_DESC bufferDecs{};
-	bufferDecs.ByteWidth = vertexSize * vertexCount;
-	bufferDecs.Usage = D3D11_USAGE_DEFAULT;
-	bufferDecs.BindFlags = D3D11_BIND_VERTEX_BUFFER;
-	bufferDecs.MiscFlags = 0;
-	bufferDecs.StructureByteStride = 0;
+	const bool isDynamic = vertices == nullptr;
+	// build the vertex buffer, which stores the vertices to give to GPU
+	D3D11_BUFFER_DESC bufferDesc{};
+	bufferDesc.ByteWidth = vertexCount * vertexSize;
+	bufferDesc.Usage = (isDynamic) ? D3D11_USAGE_DYNAMIC : D3D11_USAGE_DEFAULT;
+	bufferDesc.BindFlags = D3D11_BIND_VERTEX_BUFFER;
+	bufferDesc.MiscFlags = 0;
+	bufferDesc.StructureByteStride = 0;
+	bufferDesc.CPUAccessFlags = (isDynamic) ? D3D11_CPU_ACCESS_WRITE : 0;
 
 	D3D11_SUBRESOURCE_DATA initData = {};
 	initData.pSysMem = vertices;
 
-	HRESULT hr = device->CreateBuffer(&bufferDecs, &initData, &mVertexBuffer);
+	HRESULT hr = device->CreateBuffer(&bufferDesc, (isDynamic ? nullptr : &initData), &mVertexBuffer);
 	ASSERT(SUCCEEDED(hr), "Failed to create vertex buffer");
-
 }
 
 void ProtoEngine::Graphics::MeshBuffer::CreateIndexBuffer(const void* indices, uint32_t IndexCount)
