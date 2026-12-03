@@ -27,12 +27,6 @@ void GameState::Render()
 	SimpleDraw::Render(mCamera);
 }
 
-bool gMyBool = false;
-int gMyInt = 0;
-float gMyFloat = 0.0f;
-Math::Vector3 gMyVec3 = Math::Vector3::Zero;
-Color gMyColor = Colors::White;
-
 enum class Shape
 {
 	None,
@@ -54,21 +48,68 @@ const char* gShapeNames[] =
 	"GroundCircle",
 	"Transform"
 };
+
 Shape gCurrentShape = Shape::None;
+
+Color gShapeColor = Colors::White;
+
+Math::Vector3 gAABBMin = { -2.0f, -2.0f, -2.0f };
+Math::Vector3 gAABBMax = { 2.0f, 2.0f, 2.0f };
+
+int gSphereSlices = 30;
+int gSphereRings = 30;
+float gSphereRadius = 1.0f;
+Math::Vector3 gSphereOrigin = Math::Vector3::Zero;
+
+float gGroundPlaneSize = 10.0f;
+
+int gGroundCircleSlices = 30;
+float gGroundCircleRadius = 1.0f;
+Math::Vector3 gGroundCircleOrigin = Math::Vector3::Zero;
 
 void GameState::DebugUI()
 {
 	ImGui::Begin("Debug", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
-	ImGui::Checkbox("MyBool", &gMyBool);
-	ImGui::DragInt("MyInt", &gMyInt);
-	ImGui::DragFloat("MyFloat", &gMyFloat);
-	ImGui::DragFloat3("MyVector3", &gMyVec3.x);
-	ImGui::ColorEdit4("MyColor", &gMyColor.r);
+	
+
+	ImGui::Separator();
 
 	int currentShape = (int)gCurrentShape;
 	if (ImGui::Combo("Shape", &currentShape, gShapeNames, std::size(gShapeNames)))
 	{
 		gCurrentShape = (Shape)currentShape;
+	}
+
+	if (gCurrentShape != Shape::None && gCurrentShape != Shape::Transform)
+	{
+		ImGui::ColorEdit4("Shape Color", &gShapeColor.r);
+	}
+
+	switch (gCurrentShape)
+	{
+	case Shape::None:
+		break;
+	case Shape::AABB:
+	case Shape::AABBFilled:
+		ImGui::DragFloat3("Min", &gAABBMin.x, 0.1f);
+		ImGui::DragFloat3("Max", &gAABBMax.x, 0.1f);
+		break;
+	case Shape::Sphere:
+		ImGui::DragInt("Slices", &gSphereSlices, 1.0f, 3, 100);
+		ImGui::DragInt("Rings", &gSphereRings, 1.0f, 2, 100);
+		ImGui::DragFloat("Radius", &gSphereRadius, 0.1f, 0.1f, 20.0f);
+		ImGui::DragFloat3("Origin", &gSphereOrigin.x, 0.1f);
+		break;
+	case Shape::GroundPlane:
+		ImGui::DragFloat("Size", &gGroundPlaneSize, 0.1f, 1.0f, 100.0f);
+		break;
+	case Shape::GroundCircle:
+		ImGui::DragInt("Slices", &gGroundCircleSlices, 1.0f, 3, 100);
+		ImGui::DragFloat("Radius", &gGroundCircleRadius, 0.1f, 0.1f, 20.0f);
+		ImGui::DragFloat3("Origin", &gGroundCircleOrigin.x, 0.1f);
+		break;
+	case Shape::Transform:
+		break;
 	}
 	ImGui::End();
 
@@ -77,35 +118,23 @@ void GameState::DebugUI()
 	case Shape::None:
 		break;
 	case Shape::AABB:
-	{
-		SimpleDraw::AddAABB({ -2.0f, -2.0f, -2.0f }, { 2.0f, 2.0f, 2.0f }, Colors::Red);
-	}
-	break;
+		SimpleDraw::AddAABB(gAABBMin, gAABBMax, gShapeColor);
+		break;
 	case Shape::AABBFilled:
-	{
-		SimpleDraw::AddFilledAABB({ -2.0f, -2.0f, -2.0f }, { 2.0f, 2.0f, 2.0f }, Colors::Green);
-	}
-	break;
+		SimpleDraw::AddFilledAABB(gAABBMin, gAABBMax, gShapeColor);
+		break;
 	case Shape::Sphere:
-	{
-		SimpleDraw::AddSphere(30, 30, 1.0f, Colors::Teal);
-	}
-	break;
+		SimpleDraw::AddSphere((uint32_t)gSphereSlices, (uint32_t)gSphereRings, gSphereRadius, gShapeColor, gSphereOrigin);
+		break;
 	case Shape::GroundPlane:
-	{
-		SimpleDraw::AddGroundPlane(10.0f, Colors::White);
-	}
-	break;
+		SimpleDraw::AddGroundPlane(gGroundPlaneSize, gShapeColor);
+		break;
 	case Shape::GroundCircle:
-	{
-		SimpleDraw::AddGroundCircle(30, 1.0f, Colors::Yellow);
-	}
-	break;
+		SimpleDraw::AddGroundCircle((uint32_t)gGroundCircleSlices, gGroundCircleRadius, gShapeColor, gGroundCircleOrigin);
+		break;
 	case Shape::Transform:
-	{
 		SimpleDraw::AddTransform(Math::Matrix4::Identity);
-	}
-	break;
+		break;
 	}
 
 }
