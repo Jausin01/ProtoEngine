@@ -30,6 +30,6 @@ namespace ProtoEngine::Graphics
 		// skybox
 		static MeshPX CreateSkySpherePX(int slices, int rings, float radius);
 
-
+		static MeshPX CreateOBJPX(const std::filesystem::path& filePath, float scale);
 	};
 }

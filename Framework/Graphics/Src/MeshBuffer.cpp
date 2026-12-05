@@ -23,7 +23,7 @@ void MeshBuffer::SetTopology(Topology topology)
 	{
 	case Topology::Points: mTopology = D3D11_PRIMITIVE_TOPOLOGY_POINTLIST; break;
 	case Topology::Lines: mTopology = D3D11_PRIMITIVE_TOPOLOGY_LINELIST; break;
-	case Topology::Triangles: mTopology = D3D11_PRIMITIVE_TOPOLOGY_POINTLIST; break;
+	case Topology::Triangles: mTopology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST; break;
 	default:
 		break;
 	}

@@ -7,6 +7,7 @@
 #include "PixelShader.h"
 #include "VertexShader.h"
 #include "VertexTypes.h"
+#include "BlendState.h"
 
 using namespace ProtoEngine;
 using namespace ProtoEngine::Graphics;
@@ -30,6 +31,7 @@ namespace
 		PixelShader mPixelShader;
 		ConstantBuffer mConstantBuffer;
 		MeshBuffer mMeshBuffer;
+		BlendState mBlendState;
 
 		std::unique_ptr<VertexPC[]> mLineVertices;
 		std::unique_ptr<VertexPC[]> mFaceVertices;
@@ -45,16 +47,19 @@ namespace
 		mPixelShader.Initialize(shaderPath);
 		mConstantBuffer.Initialize(sizeof(Math::Matrix4));
 		mMeshBuffer.Initialize(nullptr, sizeof(VertexPC), maxVertexCount);
+		mBlendState.Initialize(BlendState::Mode::AlphaBlend);
 
 		mLineVertices = std::make_unique<VertexPC[]>(maxVertexCount);
 		mFaceVertices = std::make_unique<VertexPC[]>(maxVertexCount);
 		mLineVertexCount = 0;
 		mFaceVertexCount = 0;
 		mMaxVertexCount = maxVertexCount;
+		
 	}
 
 	void SimpleDrawImpl::Terminate()
 	{
+		mBlendState.Terminate();
 		mFaceVertices.reset();
 		mLineVertices.reset();
 		mMeshBuffer.Terminate();
@@ -94,6 +99,8 @@ namespace
 		mVertexShader.Bind();
 		mPixelShader.Bind();
 
+		mBlendState.Set();
+
 		mMeshBuffer.SetTopology(MeshBuffer::Topology::Triangles);
 		mMeshBuffer.Update(mFaceVertices.get(), mFaceVertexCount);
 		mMeshBuffer.Render();
@@ -104,6 +111,8 @@ namespace
 
 		mLineVertexCount = 0;
 		mFaceVertexCount = 0;
+
+		BlendState::ClearState();
 	}
 
 	std::unique_ptr<SimpleDrawImpl> sInstance;
